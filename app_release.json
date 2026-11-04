@@ -1,0 +1,9 @@
+{
+  "maintenance": false,
+  "maintenanceMessage": "التطبيق متوقف للصيانة. سيعود خلال وقت قصير.",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "required": false,
+  "apkUrl": "https://github.com/QusayHomady/estra7ah-download/releases/download/v1.0.0/estra7ah.apk",
+  "notes": ""
+}
