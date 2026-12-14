@@ -1,9 +1,9 @@
 {
   "maintenance": false,
   "maintenanceMessage": "التطبيق متوقف للصيانة. سيعود خلال وقت قصير.",
-  "versionCode": 2,
-  "versionName": "1.1.0",
+  "versionCode": 3,
+  "versionName": "1.1.1",
   "required": true,
-  "apkUrl": "https://github.com/QusayHomady/estra7ah-download/releases/download/v1.1.0/estra7ah.apk",
+  "apkUrl": "https://github.com/QusayHomady/estra7ah-download/releases/download/v1.1.1/estra7ah.apk",
   "notes": "تحديث جديد: تحسينات شاملة على QHTube وريلز يوتيوب، ملائمة الشاشة، البحث والفلترة، وثيمات متكيّفة."
 }
