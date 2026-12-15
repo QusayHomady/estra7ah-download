@@ -449,7 +449,7 @@ dialog[open] .dl{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
   };
   const tryFetch = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject());
   tryFetch('app_release.json')
-    .catch(() => tryFetch('https://estra7ah.pages.dev/app_release.json'))
+    .catch(() => tryFetch('https://estra7ah.qhomady.workers.dev/app_release.json'))
     .catch(() => tryFetch('https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/app_release.json'))
     .then(apply).catch(() => {});
 }
