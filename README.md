@@ -1,4 +1,9 @@
-﻿# استراحة
+# استراحة
 
-https://github.com/QusayHomady/estra7ah-download/releases/download/v1.0.0/estra7ah.apk
+تنزيل مباشر (أغلب الأجهزة):
 
+https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-arm64-v8a.apk
+
+للأجهزة القديمة (32-bit):
+
+https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-armeabi-v7a.apk

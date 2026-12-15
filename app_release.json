@@ -1,9 +1,20 @@
 {
   "maintenance": false,
   "maintenanceMessage": "التطبيق متوقف للصيانة. سيعود خلال وقت قصير.",
-  "versionCode": 3,
-  "versionName": "1.1.1",
+  "versionCode": 4,
+  "versionName": "1.1.2",
   "required": true,
-  "apkUrl": "https://github.com/QusayHomady/estra7ah-download/releases/download/v1.1.1/estra7ah.apk",
-  "notes": "تحديث جديد: تحسينات شاملة على QHTube وريلز يوتيوب، ملائمة الشاشة، البحث والفلترة، وثيمات متكيّفة."
+  "apkUrl": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-arm64-v8a.apk",
+  "apkSize": 20474610,
+  "apks": {
+    "arm64-v8a": {
+      "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-arm64-v8a.apk",
+      "size": 20474610
+    },
+    "armeabi-v7a": {
+      "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-armeabi-v7a.apk",
+      "size": 20211814
+    }
+  },
+  "notes": "حجم التطبيق صار أصغر بكثير (حوالي 20 ميجا بدل 117). شاشة تحديث جديدة تعرض النسبة والحجم والسرعة والوقت المتبقي، وتكمل التنزيل من حيث توقف إذا انقطع النت."
 }
