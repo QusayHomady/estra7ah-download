@@ -1,9 +1,13 @@
 {
-  // Static site + APKs served by Cloudflare Workers (static assets).
+  // Static site + APKs, plus worker.js for /admin/api/* (the message panel).
   // Every push to main redeploys through the Git integration.
+  // Secrets live in Cloudflare (Settings > Variables and Secrets), never here:
+  // ADMIN_EMAIL, ADMIN_PASSWORD, FIREBASE_SERVICE_ACCOUNT.
   "name": "estra7ah",
+  "main": "worker.js",
   "compatibility_date": "2025-06-01",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS"
   }
 }
