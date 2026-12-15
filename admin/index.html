@@ -351,7 +351,7 @@ dialog[open] .dl{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
     const btn = $('sbtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>جارٍ الإرسال…';
     try {
       const d = await call('send', { method: 'POST', body: JSON.stringify({ kind, title: $('title').value, body: $('body').value }) });
-      addHist(d); toast('وصلت الرسالة إلى Firebase وهي في طريقها لكل المستخدمين.');
+      addHist(d); toast(d.kind === 'update' ? 'تم إرسال تنبيه التحديث إلى جميع المستخدمين.' : 'تم إرسال الرسالة إلى جميع المستخدمين.');
     } catch (err) { toast(err.message, true); }
     finally { btn.disabled = false; btn.innerHTML = '<svg><use href="#i-send"/></svg>إرسال لكل المستخدمين'; }
   });
