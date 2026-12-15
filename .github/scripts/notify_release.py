@@ -1,11 +1,16 @@
-"""Send the FCM update push once a new release is really downloadable.
+"""Push to every device when app_release.json changes in a way they must see.
 
-1. Skip unless versionCode went up since the previous commit (or FORCE=true).
-2. Wait until Cloudflare serves app_release.json with that versionCode.
-3. Download every APK from its first source and from its GitHub `url`, and
+New release (versionCode went up, or FORCE=true):
+1. Wait until Cloudflare serves app_release.json with that versionCode.
+2. Download every APK from its first source and from its GitHub `url`, and
    check each is the exact size app_release.json gives.
-4. Send one message to the FCM topic. The app treats it as "check now" and
+3. Send one message to the FCM topic. The app treats it as "check now" and
    reads app_release.json itself.
+
+Maintenance switched on, off, or its message/date edited (admin panel):
+1. Wait until Cloudflare serves the new maintenance state.
+2. Send "check now" so open apps stop (or come back) at once. Coming back
+   also shows a notification when the commit message has [notify].
 """
 
 import json
@@ -32,18 +37,35 @@ def log(line):
             f.write(line + "\n\n")
 
 
-def previous_version_code():
+def previous_config():
     try:
         old = subprocess.run(
             ["git", "show", "HEAD~1:app_release.json"],
             capture_output=True, check=True, text=True, encoding="utf-8",
         ).stdout
-        return int(json.loads(old).get("versionCode", 0))
+        return json.loads(old)
     except Exception:
-        return 0
+        return {}
 
 
-def wait_for_config(code):
+def commit_message():
+    try:
+        return subprocess.run(
+            ["git", "log", "-1", "--format=%B"],
+            capture_output=True, check=True, text=True, encoding="utf-8",
+        ).stdout
+    except Exception:
+        return ""
+
+
+def maintenance_state(cfg):
+    on = bool(cfg.get("maintenance"))
+    if not on:
+        return (False,)
+    return (True, cfg.get("maintenanceMessage") or "", cfg.get("maintenanceUntil") or "")
+
+
+def wait_for_config(what, matches):
     while time.time() < DEADLINE:
         try:
             r = requests.get(
@@ -52,14 +74,14 @@ def wait_for_config(code):
                 headers={"Cache-Control": "no-cache"},
                 timeout=20,
             )
-            if r.ok and int(r.json().get("versionCode", 0)) == code:
-                log(f"Cloudflare serves versionCode {code}.")
+            if r.ok and matches(r.json()):
+                log(f"Cloudflare serves {what}.")
                 return
             log(f"Cloudflare not updated yet (HTTP {r.status_code}); waiting.")
         except Exception as e:
             log(f"Cloudflare check failed ({e}); waiting.")
-        time.sleep(15)
-    sys.exit(f"Cloudflare never served versionCode {code}; no push sent.")
+        time.sleep(10)
+    sys.exit(f"Cloudflare never served {what}; no push sent.")
 
 
 def downloaded_size(url):
@@ -84,7 +106,7 @@ def wait_for_apk(url, expected):
     sys.exit(f"{url} never matched {expected} bytes; no push sent.")
 
 
-def send_push(cfg):
+def fcm_send(message):
     raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
     if not raw:
         sys.exit(
@@ -96,11 +118,44 @@ def send_push(cfg):
         info, scopes=["https://www.googleapis.com/auth/firebase.messaging"]
     )
     creds.refresh(Request())
+    r = requests.post(
+        f"https://fcm.googleapis.com/v1/projects/{info['project_id']}/messages:send",
+        headers={"Authorization": f"Bearer {creds.token}"},
+        json={"message": {"topic": TOPIC, **message}},
+        timeout=30,
+    )
+    if not r.ok:
+        sys.exit(f"FCM refused the push: HTTP {r.status_code} {r.text}")
+    log(f"Push sent to topic '{TOPIC}': {r.json().get('name')}")
+
+
+def send_maintenance_push(on, notify):
+    if on:
+        # Data only: open apps switch to the maintenance screen, nobody gets
+        # a notification about it.
+        message = {
+            "data": {"type": "app_update", "reason": "maintenance"},
+            "android": {"priority": "HIGH", "ttl": "3600s"},
+        }
+    else:
+        message = {"data": {"type": "app_update", "reason": "maintenance_off"}}
+        message["android"] = {"priority": "HIGH", "ttl": "3600s"}
+        if notify:
+            message["notification"] = {
+                "title": "عادت استراحة للعمل ✅",
+                "body": "انتهت الصيانة. افتح التطبيق وتابع المشاهدة.",
+            }
+            message["android"].update(
+                {"collapse_key": "maintenance", "notification": {"tag": "maintenance"}}
+            )
+    fcm_send(message)
+
+
+def send_push(cfg):
     name = cfg.get("versionName") or str(cfg["versionCode"])
     required = bool(cfg.get("required"))
-    message = {
-        "message": {
-            "topic": TOPIC,
+    fcm_send(
+        {
             "notification": {
                 "title": "تحديث جديد لاستراحة",
                 "body": (
@@ -123,32 +178,36 @@ def send_push(cfg):
                 "notification": {"tag": "app-update"},
             },
         }
-    }
-    r = requests.post(
-        f"https://fcm.googleapis.com/v1/projects/{info['project_id']}/messages:send",
-        headers={"Authorization": f"Bearer {creds.token}"},
-        json=message,
-        timeout=30,
     )
-    if not r.ok:
-        sys.exit(f"FCM refused the push: HTTP {r.status_code} {r.text}")
-    log(f"Push sent to topic '{TOPIC}': {r.json().get('name')}")
 
 
 def main():
     with open("app_release.json", encoding="utf-8") as f:
         cfg = json.load(f)
     code = int(cfg["versionCode"])
-    before = previous_version_code()
-    if cfg.get("maintenance"):
+    prev = previous_config()
+    before = int(prev.get("versionCode", 0) or 0)
+    state = maintenance_state(cfg)
+    maintenance_changed = state != maintenance_state(prev)
+    new_release = code > before or FORCE
+
+    if maintenance_changed and (state[0] or not new_release):
+        log(f"Maintenance {'on' if state[0] else 'off'}.")
+        wait_for_config(
+            "the new maintenance state",
+            lambda c: maintenance_state(c) == state and int(c.get("versionCode", 0)) == code,
+        )
+        send_maintenance_push(state[0], "[notify]" in commit_message())
+        return
+    if state[0]:
         log("Maintenance is on; no update push.")
         return
-    if code <= before and not FORCE:
+    if not new_release:
         log(f"versionCode {code} did not go up (was {before}); no push.")
         return
     log(f"New release: versionCode {before} -> {code} ({cfg.get('versionName')}).")
 
-    wait_for_config(code)
+    wait_for_config(f"versionCode {code}", lambda c: int(c.get("versionCode", 0)) == code)
     checked = set()
     for abi, apk in (cfg.get("apks") or {}).items():
         expected = int(apk["size"])

@@ -8,8 +8,13 @@
 //   ADMIN_EMAIL               login email for /admin
 //   ADMIN_PASSWORD            login password for /admin
 //   FIREBASE_SERVICE_ACCOUNT  the Firebase service-account JSON
+//   GITHUB_TOKEN              fine-grained token for QusayHomady/estra7ah-download
+//                             only, permission Contents: read and write. Used to
+//                             turn maintenance on and off in app_release.json.
 
 const TOPIC = "app-updates";
+const REPO = "QusayHomady/estra7ah-download";
+const RELEASE_FILE = "app_release.json";
 const SESSION_HOURS = 12;
 const enc = new TextEncoder();
 
@@ -37,6 +42,7 @@ async function route(path, request, env) {
   }
   if (path === "status" && request.method === "GET") return status(request, env);
   if (path === "send" && request.method === "POST") return send(request, env);
+  if (path === "maintenance" && request.method === "POST") return maintenance(request, env);
   return json({ error: "غير موجود" }, 404);
 }
 
@@ -98,20 +104,146 @@ async function sameSecret(a, b) {
 
 async function status(request, env) {
   let release = null;
-  try {
-    const r = await env.ASSETS.fetch(new URL("/app_release.json", request.url));
-    if (r.ok) {
-      const c = await r.json();
-      release = { versionName: c.versionName, versionCode: c.versionCode, required: !!c.required, maintenance: !!c.maintenance };
+  let github = "ok";
+  let cfg = null;
+  if (env.GITHUB_TOKEN) {
+    try {
+      cfg = (await readReleaseFile(env)).cfg;
+    } catch (e) {
+      github = e.message;
     }
-  } catch {}
+  } else {
+    github = "لم يُضف GITHUB_TOKEN في Cloudflare.";
+  }
+  if (!cfg) {
+    try {
+      const r = await env.ASSETS.fetch(new URL("/" + RELEASE_FILE, request.url));
+      if (r.ok) cfg = await r.json();
+    } catch {}
+  }
+  if (cfg) {
+    release = {
+      versionName: cfg.versionName,
+      versionCode: cfg.versionCode,
+      required: !!cfg.required,
+      maintenance: !!cfg.maintenance,
+      maintenanceMessage: cfg.maintenanceMessage || "",
+      maintenanceUntil: cfg.maintenanceUntil || null,
+    };
+  }
   let firebase = "ok";
   try {
     await googleToken(env);
   } catch (e) {
     firebase = e.message;
   }
-  return json({ release, firebase, topic: TOPIC });
+  return json({ release, firebase, github, topic: TOPIC });
+}
+
+// ---- maintenance -----------------------------------------------------------
+//
+// Edits app_release.json in the repo, the one file every copy reads (from
+// Cloudflare, GitHub and jsDelivr alike). The commit redeploys Cloudflare, and
+// the notify-release workflow then pushes "check now" to every device.
+
+async function maintenance(request, env) {
+  if (!env.GITHUB_TOKEN) {
+    return json({ error: "أضف GITHUB_TOKEN في إعدادات Cloudflare أولاً." }, 503);
+  }
+  const body = await request.json().catch(() => ({}));
+  const on = body.on === true;
+  const message = String(body.message || "").trim().slice(0, 600);
+  let until = null;
+  if (on && body.until) {
+    const t = new Date(String(body.until));
+    if (isNaN(t.getTime())) return json({ error: "التاريخ غير صحيح." }, 400);
+    if (t.getTime() <= Date.now()) return json({ error: "اختر موعداً في المستقبل، أو اختر «قريباً»." }, 400);
+    until = t.toISOString();
+  }
+  if (on && !message) return json({ error: "اكتب رسالة الصيانة التي ستظهر للمستخدمين." }, 400);
+  const notify = !on && body.notify === true;
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { cfg, sha } = await readReleaseFile(env);
+    cfg.maintenance = on;
+    if (on) {
+      cfg.maintenanceMessage = message;
+      if (until) cfg.maintenanceUntil = until;
+      else delete cfg.maintenanceUntil;
+    } else {
+      delete cfg.maintenanceUntil;
+    }
+    const commitMessage = on
+      ? "Maintenance on (admin panel)"
+      : "Maintenance off (admin panel)" + (notify ? " [notify]" : "");
+    const r = await github(env, `contents/${RELEASE_FILE}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        message: commitMessage,
+        content: toB64(JSON.stringify(orderKeys(cfg), null, 2) + "\n"),
+        sha,
+        branch: "main",
+      }),
+    });
+    if (r.ok) {
+      const out = await r.json();
+      return json({
+        ok: true,
+        maintenance: on,
+        maintenanceMessage: cfg.maintenanceMessage || "",
+        maintenanceUntil: cfg.maintenanceUntil || null,
+        commit: out?.commit?.sha || null,
+      });
+    }
+    // 409: the file changed between read and write; read it again.
+    if (r.status !== 409) {
+      const err = await r.json().catch(() => ({}));
+      return json({ error: "رفض GitHub التعديل: " + (err.message || r.status) }, 502);
+    }
+  }
+  return json({ error: "تعارض متكرر مع GitHub، حاول مرة أخرى." }, 409);
+}
+
+async function readReleaseFile(env) {
+  const r = await github(env, `contents/${RELEASE_FILE}?ref=main`);
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error("تعذّر قراءة الملف من GitHub: " + (err.message || r.status));
+  }
+  const file = await r.json();
+  return { cfg: JSON.parse(fromB64(file.content)), sha: file.sha };
+}
+
+function github(env, path, init = {}) {
+  return fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "estra7ah-admin",
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+    },
+  });
+}
+
+// Keeps the maintenance fields at the top of the file, where people look.
+function orderKeys(cfg) {
+  const head = {};
+  for (const k of ["maintenance", "maintenanceMessage", "maintenanceUntil"]) {
+    if (k in cfg) head[k] = cfg[k];
+  }
+  return { ...head, ...cfg };
+}
+
+function toB64(text) {
+  let s = "";
+  for (const b of enc.encode(text)) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+function fromB64(b64) {
+  return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s+/g, "")), (c) => c.charCodeAt(0)));
 }
 
 // ---- sending ---------------------------------------------------------------

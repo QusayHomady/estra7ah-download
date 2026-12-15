@@ -90,6 +90,38 @@ main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,34px) max(18px,env(safe
 .note svg{width:20px;height:20px;flex:none;color:var(--red2);margin-top:2px}
 .send{width:100%;min-height:58px;font-size:17px;border-radius:18px}
 
+/* maintenance */
+.col{display:grid;gap:20px}
+.mhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mhead h2{margin-inline-end:auto}
+.state{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;font-size:13.5px;font-weight:700;background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.4);color:#9ff0c2}
+.state i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.state.off{background:rgba(229,9,20,.12);border-color:rgba(229,9,20,.5);color:#ffb3b7}
+.state.off i{background:var(--red2);box-shadow:0 0 12px var(--red2);animation:blink 1.2s ease-in-out infinite}
+.state.wait{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:var(--mute)}
+.state.wait i{background:var(--dim);box-shadow:none}
+@keyframes blink{50%{opacity:.25}}
+#mpanel.on{border-color:rgba(229,9,20,.45);box-shadow:0 0 90px -40px rgba(229,9,20,.8)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:36px;padding:0 13px;border-radius:99px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:13.5px;font-weight:600;color:#d7dae0}
+.chips button:hover{border-color:rgba(229,9,20,.55);background:rgba(229,9,20,.1)}
+input[type=datetime-local].in{color-scheme:dark;direction:ltr;text-align:right}
+.chk{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:14.5px;color:var(--mute);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.mact{display:grid;gap:10px}
+.btn.green{background:linear-gradient(180deg,#4be796,#23b866);color:#04170c;box-shadow:0 12px 30px -10px rgba(61,220,132,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.green:hover{transform:translateY(-2px)}
+.note.warn{border-color:rgba(229,9,20,.4);background:rgba(229,9,20,.08);color:#ffc1c4}
+/* maintenance mock inside the phone */
+.mock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 16px;text-align:center;background:radial-gradient(circle at 50% 28%,rgba(229,9,20,.32),transparent 55%),#080b10;opacity:0;pointer-events:none;transition:opacity .35s}
+.phone.m .mock{opacity:1}
+.mock img{width:62px;height:62px;border-radius:18px;box-shadow:0 0 34px rgba(229,9,20,.7)}
+.mock .bd{font-size:10.5px;font-weight:700;color:var(--red2);padding:3px 9px;border-radius:99px;background:rgba(229,9,20,.14);border:1px solid rgba(229,9,20,.4)}
+.mock h4{margin:0;font-family:Alexandria,sans-serif;font-size:16px}
+.mock .mm{font-size:11.5px;line-height:1.6;color:#e3e6ea;background:#151b26;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:9px 10px;width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.mock .md{width:100%;font-size:11px;color:#fff;font-weight:700;border-radius:12px;padding:8px;background:linear-gradient(135deg,rgba(229,9,20,.2),#151b26);border:1px solid rgba(229,9,20,.35)}
+.mock .md small{display:block;color:#9ba4b2;font-weight:600;font-size:10px}
+
 /* preview */
 .side{display:grid;gap:20px}
 .stage{position:relative;display:grid;place-items:center;padding:26px 10px;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 30%,rgba(229,9,20,.18),transparent 60%),var(--card);border:1px solid var(--line)}
@@ -183,6 +215,7 @@ dialog[open] .dl{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
   </header>
 
   <main>
+    <div class="col">
     <form class="panel" id="sform" novalidate>
       <h2>رسالة جديدة</h2>
       <p class="sub">تصل كإشعار عند إغلاق التطبيق، وكبطاقة داخل التطبيق عند فتحه.</p>
@@ -209,6 +242,46 @@ dialog[open] .dl{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
       <button class="btn red send" id="sbtn" type="submit"><svg><use href="#i-send"/></svg>إرسال لكل المستخدمين</button>
     </form>
 
+    <form class="panel" id="mpanel" novalidate>
+      <div class="mhead">
+        <h2>وضع الصيانة</h2>
+        <span class="state wait" id="mstate"><i></i>جارٍ الفحص…</span>
+      </div>
+      <p class="sub">يوقف التطبيق عند كل المستخدمين ويعرض لهم رسالتك وموعد العودة، ولا يمكن استخدامه حتى تعيد تشغيله.</p>
+
+      <div class="note warn" id="mgh" hidden><svg><use href="#i-warn"/></svg><span></span></div>
+
+      <div class="fld">
+        <label class="f" for="mmsg">الرسالة التي تظهر للمستخدمين</label>
+        <textarea class="in" id="mmsg" maxlength="600" style="min-height:110px">نعمل على تحسين الخدمة. سيعود التطبيق للعمل قريباً، شكراً لصبركم.</textarea>
+      </div>
+
+      <label class="f">موعد العودة</label>
+      <div class="seg" role="group" aria-label="موعد العودة" style="margin-bottom:12px">
+        <button type="button" id="w-soon" aria-pressed="true"><svg><use href="#i-upd"/></svg>قريباً</button>
+        <button type="button" id="w-date" aria-pressed="false"><svg><use href="#i-eye"/></svg>موعد محدد</button>
+      </div>
+      <div class="fld" id="wbox" hidden>
+        <input class="in" id="muntil" type="datetime-local" aria-label="تاريخ ووقت العودة">
+        <div class="chips" id="wchips">
+          <button type="button" data-m="30">بعد ٣٠ دقيقة</button>
+          <button type="button" data-m="60">بعد ساعة</button>
+          <button type="button" data-m="180">بعد ٣ ساعات</button>
+          <button type="button" data-m="720">بعد ١٢ ساعة</button>
+          <button type="button" data-m="1440">بعد يوم</button>
+        </div>
+      </div>
+
+      <label class="chk" id="mnotify-row" hidden><input type="checkbox" id="mnotify" checked>أرسل إشعاراً للجميع بأن التطبيق عاد للعمل</label>
+
+      <div class="mact">
+        <button class="btn red send" id="mstop" type="button"><svg><use href="#i-warn"/></svg>إيقاف التطبيق للجميع</button>
+        <button class="btn green send" id="mstart" type="button" hidden><svg><use href="#i-ok"/></svg>إعادة تشغيل التطبيق</button>
+        <button class="btn ghost" id="msave" type="button" hidden>حفظ تعديل الرسالة والموعد</button>
+      </div>
+    </form>
+    </div>
+
     <div class="side">
       <div class="stage" aria-label="معاينة الإشعار">
         <div class="phone"><div class="scr">
@@ -217,6 +290,13 @@ dialog[open] .dl{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
           <div class="nt" id="nt">
             <div class="top"><img src="data:image/webp;base64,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" alt=""><span>استراحة</span><span>الآن</span></div>
             <b id="nt-t"></b><p id="nt-b"></p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <img src="data:image/webp;base64,UklGRggQAABXRUJQVlA4IPwPAABQRwCdASrAAMAAPmEuk0akIqGhJzQKgIAMCWIvvfEnIVhOLdk0Wd/Mf2T9U8twVO3h6NvE/86/9K/gH/Xftm+Ev7Z+sl+Kvu//xHqAf2TqH/QA/hn+X9Nf93PhA/tH/L/cv2lv//7AHoAf/+1J0lf5b/YewTsx3jH8m/w35L8JmAL66elDM4/V9CfEPHif9HyJftf+x9gP9av+j1+vSOWMgFfaCYnYAZd+Q/eaDeYLifaEB/TNrY4uXid3fT9b+AGSsm5snpH/6tssf/fwlzHj2klZ025q+tO4ykew24akiLVOqwT065Uvupxffubv/Y56/U/0l6JRIxXo+FXY0tS2a8YAxdC8jftn8vqZXIR+0Y9ZMoPtEgzxQJVM4guYdJ7XZOTJNNquWJnpzPAoHbmNVw5yNE0mEE+yDNA69PAGQGUr2oT03Tdg8vpsWK1tIg/ICRro2GjKIH0XZWLPbzyv42vxcKd1xFaoHcGtqLsNv7oQPQmRXlVKBPDIPbfrvAFV1k2ZVWFrnfTS3z3S0CVL/PGtDeRO81sd9xCk7gNxKO8nRLCmT9GZlJRiFuliUrgKo1T5F6oUsATW0SjdjvBnDSqUTzx57JqTqErgjTwklS/ohv6HADzOafHyC6zDphwZb7srSaJplhEkwOtqrR15uA0k2Hw3/27ibsXO17cM8+z3UgWLCzSZk9BYB3t4VOg9DeP//wGQLPh06VC8fuN6oiL3ODJUL2Vk+rf4EWBnJ7OeWJQSErqxL5SSSW/LZrXmPUAA/v65G/YvDSY2a/ihgoYkAh2b490CN/1YhWxEPnf496YF4AqdSjldQvIXIBUJ3cJ3O9/pyMpE+u2g8fLDKZO/o3pq+E07f7Z+COzF+qCCUV7fJ21BwseZ9P0ZrGeTcjoM+KWW2UHh1FkDge04NqQS9ki7/ANviSqpv79108Tri7/vXl7Nb6LRzYuD9Dl16aUBU/VYlbBaKOfxXcUJ75JdUVrohKVfPdyu4IZI/uLVasjHAqaNjtgKruAe/swUA+/GfFOBx2zc+5EX7qiBJY5tlhY10iPrugG9v9/d1hphqwgs1ZqIFCKiTyBC+h5OzwXtYmmdTrffCnKHbX6y3b3mFPhXPn8SWwMJ32yFq+pOOvqAOiEU2/qI4IlTx/YNVAxnZOitsjqqzd6GRFrgS8I3+Khhrx2BQ8yLSVo6w4gYHS/1LrIb7NVm79qi4OMuZN1WKvHr8ugoXsBRrilPbbgcQ03GoC/xrv6Z6K9K/pRoW0ds9N8SzdMDJxM868S9bORQ9OZOnvlQL/nkMVoB9a0P7w+FM0eqm0w96y+5dqMgmh0ltqrSukD0iPM6BJYRqYIgpl9+0PdbWQVVGjMUdjy37n3H/Qhx4v++daBRheOVFjP9f9SJgueM8yiJBMVvXblKgUsXc12s9PxbodXCo3b3JNPIh0OqP0A3J4eC8LRIf6CZ1+klSoMKZj0mfvb/P5W44Jhje+1AI2odmH+oRDcXIJLftnq0J0oN/U6Ch7LabfARmLN/9bs/r0L+aH9/G+h6z0Y6MV8WLkcachwRdF6vswBVK2vqtvMxfvxPbV+MNTKtZo09M1Gi3g/M6pgS7px6k3IVBaz4YrYJj3Dzo53LU3A27pRpMNV+vRilzTdHL7XFHR+nwrnE/FqLr8ebqJCRZ743TJOzQjSodV1iZiJCa9VCZDRsCGRHffyiUtGnqmaLNsRl53pH3A0aEjW02K5OKlIZyApTYe64sxLWfnVZ76aCwFgS/6feaI+4Bx6fdhwLQqpCvrBpBsNI8Fg1fd/YCoq5ZKMmlH4eJCN1Oy7T5LikJMmDgqvURHAMr7LQXhoAVebA/oXiz5VdLCpbu4rzDfCWNwdVHJBxX/PRlDO8uCFA9WgDyGS6m0XJSUouU6SwdiT9DFTcT6adZMwfDDj/vsiapP/MhoRzWEFquVJRqUI01+pwoMosJdLTBWGpr+7hCueGj4Jxvbe09HmHJbA3Gni9poe8fL7lzecVExS38TK4HFRPic1H6gvJdgENo7B/N3QQ6M6dWl7minWnF632zdA+yeBcxE+jVoZsEPM4VfTBxaUCVPTK6Hw+WZJJP0k9faR0gtuyD3KSOFZtR0n2DzNzJ3WyNL0/3vGglp4xVgss+lC/eeOwvcSSjwQOOyujjTitDJE5VW3CudKaGaQxlV7O6OQPVu8IkGDVRvXxCF0C/hW8VrGd+/apbrn/R1LglwouKvbL2Af2kIf9r2gXk9j260SwQAIKGOWmbZaexDKvzI75XuguFN/N9H8R+6ThvFeWfNpAW6ylE8E9e/3W5GIzAw/MhunL/ayyoB12yqkweurdRxy1Qdk7aoDj/SOLPWYeShh7gBu+GTJNuZaR7YQQzsdRKr0n6nPw1gT/HkS8wjkCeywU7YYrY0J/eU1MoIC/hNDtUdT2oMMGuPTdvnyeIGaFV+KXmUMe/bkXBYMtU2XuL59zNIKOaYfHP5+hQBUvEkms5YyDYFoYm1TkbafMhY8nP+WeifAq390PuMjDNXpw5WGHzg3tPeJAvGtRFdpoofeWzjJ15iIeToEmyC/MnOZXrveODInUr86HffbYZek3GhqLAi6KFNzV/YM6iEqz7eppTtiDcfoABk0dEX0jR6kuJpC9pNJvmf6alG3eG9Ohbkh37DnOvzlOexgaw0E/x9/en+N+Ihp+wpCV8D84FAON7DWcwrEiix9ZUrF4b6h2d9XDMQlHORHJB0qe14A92VGku0I1TAP/BXwVqniUxSue18xsg9VzpYsOpSX+R7bcQZ0iGbesWliJSt9WgjptOj+20Hpt0QW/yQHmAhb4re7DUUer0w9TD/XfEGuaoy8VpJjpnHTb1/KT7vfbKQ/WcLNPOGU4/k5Oy4HO04WmIEmsN9GkX5+DJRIg/JcrN5NuQSThTA0XlVf/r9MhvO/fBHM5MaD3bCxFXJS9JGv4VU0AriLKjXW6BizyF85WD32XQrJYQ9uv+XyhbxHCNOBUqyvixAnCyR3NLewuiceOG0SLjtCGb2PHvvZ/b++Cf3J8gqWKlLkqy1BDcptH08Zmmj7ITb/2e0OeXw1QwF4qYYfKBbJp6wbCg9eEkXIH/a0S+sXXSaSCw9AODXIuDSRS0UHUFMVLsEtE05nT/WZ2LUQBhy3Rl1/0kBs5Y4EikVGUDc442lhMo9yVUCCpUUOrbGHwTOuKMucwcIKsFdmRxLBzqCPPmWVDdQc2xx+DmHz2GO799gU7s+yuQkjk40NX4QmWyGNKvNW1fY6JWFd0qxngk24LWANP/XmehvfxChqMvph0nAT7JgSAN8rz5mnWxOHtt68F7+q/zJmtOALtE5IpL2cFGZyicLkMVZp7AzJaRb6Fe4bTqd29cDI9kgOcHYRsWXvX0sGvrATINUCmhhPTDXrP/zOk83kwBwWtYOkx9o87HJXjj9IUIfOHO0mGtfSQ3yb2ZZ+25eHljAm3/sUwEx3yxnfY6XPP1AfHNSDl4bzGUb09lzVMSnREIuzpu92JsB8KFxsdWPcLQnpJh122dnaFHNmSWgT8S9YbMFiQURL6i4mRf/irsHKHh7F80sZx6pd6TopCU2kTBDNMNK43cT1hwmCCisxeSFHU5DGCXaT5AafxtKiG4vUGGUN7aBtOyEGsWbFQmCS5ONF6HR38kVJFN1kaOGvoQKjNtcJLZys0QmYii+J+oXgjcQYPFhVTRQSv255dp0lDdDxUnuHt2aJQk6cLHI7HKx8NNevlCNhhNAO2+Bk/4XL7iFBK0V4/5wVqjaUEekzGxHR/C5/j77xjzrvajEM7L490iHlii1n8NhC2SvpjWA3NOyb+mJzCM+UVkdw/hG7j8o80WFoH0dnQct+AjnE07ozUU6AwlecjvK08kXA8AfZQZCTXpfPiYjLRatPpqE2nSsD4ULjY36Oru1RUXsD0n9dymFi72c0D2whGzB+wHLtDmsv/wj9wOzHgoV7VkVvkKFc7fAU9+RufXHxTw9IiO1fCq+/xBk5qlY7Nl9Cq1h3wTFOjjexlaYyvaYd+bisHuub7zCx94g53hHPMvJ9CMr1XI0TPnxvImOEEGmDFJ3Cg7kXAdkv82Ha2TsRwKBzgvkl6t7KEdx+jirT4BEBli5FkqghsMDIaW9p/2ocfuOzx0JRQjSN2DEytJlu5GOUIZc2m5LfSZrvAyfcSV+B0HPI+x5CXTDYl6jyohB7Omu9oKdQ8eI439RGgUeLrrs/QZ0me6jfhDgrD2vu/MHpVDz60L/As7Ivf4iWOlSCWKTPbhpVAiCzMvtEHzIdCPOsRn8Afk1ypwkFJPUaCemlnXHtR3MsOuOAhazZv3ZUuGuIxOgu1oUD3M1++RglyaRmGfYM5TvDmeZpFDdbqawJysThPyV0tt3roGGI6GSaB0YCqErcBcx1xQ/+nNnPnlGOvhY1y/hungJpmygBciYsPJxqjMOhRhUhDEyplwdAZLn2e5nXVnYSn3sfOf4SnUMooaUGOKWp1kJWjN/gAAZzDL7G1THQQUIBZ2h00lw1UMelzj3K3nPIVa7UXaMcAhZ7uu54tId0bqGpHz8nT+YKEPNT1mArBKuouMYLklvk5pgxqscbK60D1okw0PtH7sC84lIxow663/zZ0eytguq0SWPGD+rM7qlMbyqylznoIrCtjNI7HkIxIU+M4nVzzKMo+pQbCLNdv1whr0zcOFDK7PXimspragseMJhudkAyQ59y35P+uGRGIU7GDrXpxRwcv+J1kIUjo4cDFGbEkGn6ZRu0uAlFRjvL/pnj72CEGB/aT/BFaEM2y7SEEgIlubz4vVeGBXsajqB1HxXtszSbkEVkSVoG7CYJkuqvTj/FInlsCRhuFHY9wqekIF3ikkXA3dBtSEXol6OCqeq31+Hcu6ZVGdpodp6r+0190FyZm0AWyheU/3sG9DwDzOmcwcVBV3/Gkmgi9jxrbPKagCHjS1BhOEOLh/0GGHkXfZk4+xk2HDb7hTjNlxbyUg+EVnuSfxd+It/v+IM4oIl9U9EH3IxwbuXw9i+3Em7f8gqfha2soNZpn4S2xhsGYUwseR5Trb7H9QM0JBbHIyyPi9s/xfvxckM14qINPW0a20twTb84ogRa1sgP2zkOBEoDfhja3kKzB5zOEaqJ4R7Cr89A24/6bhh0Mk6e8MbXWZ9ioCNtiqUCk57Bi93O1i+s9fqgV2ZcM787ub3AwHY/9pwn6/enBe226vnjFVMtqYOggvF8kWw9qSbnl2nKiPS46FG5F6Qi5S718z+SSDX6k/Ea2Lh9brE8plhOif8U+2/VGanHudDiC1YIA4n5K1kOUuwO4L3LAm/HRsyq0j8tJdV5Ab5OvuC3q0UgPVZA70mLCuH+Jbpe5zNmeCXNhXXY4GNNgoseT3mouBFQ6LGcqtR+owKXbs1+CjDtjr/MDF4+2vikD3K3HJxyickNc9KXhVz36JI1JbFrxAAA=" alt="">
+            <span class="bd">وضع الصيانة</span>
+            <h4>التطبيق متوقف مؤقتاً</h4>
+            <div class="mm" id="mk-m"></div>
+            <div class="md"><small id="mk-l">موعد العودة المتوقع</small><span id="mk-d">سنعود قريباً</span></div>
           </div>
         </div></div>
       </div>
@@ -239,6 +319,19 @@ dialog[open] .dl{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
     <div class="row">
       <button class="btn ghost" type="button" id="cno">إلغاء</button>
       <button class="btn red" type="button" id="cyes"><svg><use href="#i-send"/></svg>أرسل الآن</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="mconfirm" aria-labelledby="mct">
+  <div class="dl">
+    <div class="big" id="mc-ic"><svg><use href="#i-warn"/></svg></div>
+    <h3 id="mct"></h3>
+    <p id="mc-p"></p>
+    <div class="q" id="mc-q"><b id="mc-t"></b><span id="mc-b"></span></div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="mcno">إلغاء</button>
+      <button class="btn red" type="button" id="mcyes"></button>
     </div>
   </div>
 </dialog>
@@ -306,6 +399,8 @@ dialog[open] .dl{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
       pill($('pver'), r ? `الإصدار ${r.versionName}${r.required ? ' · إجباري' : ''}` : 'الإصدار غير معروف', r ? 'ok' : 'bad');
       pill($('pfb'), s.firebase === 'ok' ? 'Firebase متصل' : 'Firebase غير جاهز', s.firebase === 'ok' ? 'ok' : 'bad');
       if (s.firebase !== 'ok') toast(s.firebase, true);
+      setMaint(r);
+      const gh = $('mgh'); gh.hidden = s.github === 'ok'; gh.querySelector('span').textContent = s.github === 'ok' ? '' : s.github + ' (مطلوب لإيقاف التطبيق وإعادة تشغيله)';
     } catch (err) { pill($('pfb'), 'تعذر الفحص', 'bad'); }
   }
 
@@ -376,6 +471,112 @@ dialog[open] .dl{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
       box.append(row);
     }
   }
+
+  // ---- maintenance ----
+  let mOn = null, when = 'soon';
+  const pad = (n) => String(n).padStart(2, '0');
+  const toLocalInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const fmtWhen = (d) => d.toLocaleString('ar', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+
+  function setWhen(w) {
+    when = w;
+    $('w-soon').setAttribute('aria-pressed', w === 'soon');
+    $('w-date').setAttribute('aria-pressed', w === 'date');
+    $('wbox').hidden = w !== 'date';
+    if (w === 'date' && !$('muntil').value) $('muntil').value = toLocalInput(new Date(Date.now() + 3600e3));
+    mockPreview();
+  }
+  $('w-soon').addEventListener('click', () => setWhen('soon'));
+  $('w-date').addEventListener('click', () => setWhen('date'));
+  $('wchips').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = new Date(Date.now() + +b.dataset.m * 60e3); d.setSeconds(0, 0);
+    $('muntil').value = toLocalInput(d); mockPreview();
+  });
+  $('muntil').addEventListener('input', mockPreview);
+  $('mmsg').addEventListener('input', mockPreview);
+
+  function untilValue() {
+    if (when !== 'date') return null;
+    const v = $('muntil').value; if (!v) return '';
+    const d = new Date(v); return isNaN(d) ? '' : d;
+  }
+  function mockPreview() {
+    $('mk-m').textContent = $('mmsg').value.trim() || 'رسالة الصيانة تظهر هنا';
+    const u = untilValue();
+    $('mk-l').hidden = !u; $('mk-d').textContent = u ? fmtWhen(u) : 'سنعود قريباً';
+  }
+  // The phone shows the maintenance screen while you work on this section.
+  const phone = document.querySelector('.phone');
+  const showMock = (on) => phone.classList.toggle('m', on);
+  $('mpanel').addEventListener('focusin', () => showMock(true));
+  $('mpanel').addEventListener('pointerenter', () => showMock(true));
+  $('sform').addEventListener('focusin', () => showMock(false));
+  $('sform').addEventListener('pointerenter', () => showMock(false));
+
+  function setMaint(r) {
+    mOn = r ? !!r.maintenance : null;
+    const st = $('mstate');
+    st.className = 'state' + (mOn === null ? ' wait' : mOn ? ' off' : '');
+    st.innerHTML = '<i></i>'; st.append(mOn === null ? 'غير معروف' : mOn ? 'متوقف للصيانة' : 'يعمل الآن');
+    $('mpanel').classList.toggle('on', !!mOn);
+    $('mstop').hidden = !!mOn; $('mstart').hidden = !mOn; $('msave').hidden = !mOn; $('mnotify-row').hidden = !mOn;
+    if (mOn && r) {
+      if (r.maintenanceMessage) $('mmsg').value = r.maintenanceMessage;
+      if (r.maintenanceUntil) { $('muntil').value = toLocalInput(new Date(r.maintenanceUntil)); setWhen('date'); }
+      else setWhen('soon');
+    }
+    mockPreview();
+  }
+
+  const mdlg = $('mconfirm');
+  let pending = null;
+  function askMaint(action) {
+    const msg = $('mmsg').value.trim();
+    const u = untilValue();
+    if (action !== 'start') {
+      if (!msg) { toast('اكتب رسالة الصيانة.', true); $('mmsg').focus(); return; }
+      if (u === '') { toast('اختر تاريخ ووقت العودة، أو اختر «قريباً».', true); return; }
+      if (u && u.getTime() <= Date.now()) { toast('موعد العودة يجب أن يكون في المستقبل.', true); return; }
+    }
+    pending = { action, on: action !== 'start', message: msg, until: u ? u.toISOString() : null, notify: $('mnotify').checked };
+    const stop = action === 'stop', save = action === 'save';
+    $('mct').textContent = stop ? 'إيقاف التطبيق للجميع؟' : save ? 'حفظ التعديل؟' : 'إعادة تشغيل التطبيق؟';
+    $('mc-p').textContent = stop
+      ? 'سيتوقف التطبيق عند كل المستخدمين خلال دقيقة تقريباً، وتظهر لهم هذه الرسالة حتى تعيد تشغيله.'
+      : save ? 'تتغير الرسالة والموعد عند كل المستخدمين خلال دقيقة تقريباً.'
+      : 'يعود التطبيق للعمل عند كل المستخدمين خلال دقيقة تقريباً.' + (pending.notify ? ' وسيصلهم إشعار بعودته.' : '');
+    $('mc-q').hidden = action === 'start';
+    $('mc-t').textContent = msg;
+    $('mc-b').textContent = u ? 'موعد العودة: ' + fmtWhen(u) : 'موعد العودة: قريباً';
+    const yes = $('mcyes');
+    yes.className = 'btn ' + (action === 'start' ? 'green' : 'red');
+    yes.textContent = stop ? 'أوقف التطبيق' : save ? 'احفظ' : 'أعد التشغيل';
+    $('mc-ic').style.color = action === 'start' ? 'var(--ok)' : '';
+    mdlg.showModal();
+  }
+  $('mstop').addEventListener('click', () => askMaint('stop'));
+  $('msave').addEventListener('click', () => askMaint('save'));
+  $('mstart').addEventListener('click', () => askMaint('start'));
+  $('mcno').addEventListener('click', () => mdlg.close());
+  mdlg.addEventListener('click', (e) => { if (e.target === mdlg) mdlg.close(); });
+  $('mcyes').addEventListener('click', async () => {
+    mdlg.close();
+    const p = pending; if (!p) return;
+    const btn = $(p.action === 'stop' ? 'mstop' : p.action === 'save' ? 'msave' : 'mstart');
+    const label = btn.innerHTML;
+    for (const b of ['mstop', 'msave', 'mstart']) $(b).disabled = true;
+    btn.innerHTML = '<span class="spin"></span>جارٍ التنفيذ…';
+    try {
+      const d = await call('maintenance', { method: 'POST', body: JSON.stringify(p) });
+      setMaint(d);
+      toast(p.action === 'stop' ? 'تم إيقاف التطبيق عند جميع المستخدمين.'
+        : p.action === 'save' ? 'تم تحديث رسالة الصيانة عند جميع المستخدمين.'
+        : 'تمت إعادة تشغيل التطبيق لجميع المستخدمين.');
+    } catch (err) { toast(err.message, true); }
+    finally { btn.innerHTML = label; for (const b of ['mstop', 'msave', 'mstart']) $(b).disabled = false; }
+  });
+  mockPreview();
 
   let tt;
   function toast(msg, bad) {
