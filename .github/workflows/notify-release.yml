@@ -1,0 +1,45 @@
+name: Notify devices of a new release
+
+# Runs when app_release.json changes on main. Cloudflare deploys the same push;
+# this job waits until Cloudflare serves the new version and its APKs, then
+# sends one FCM message to every installed copy (topic "app-updates").
+on:
+  push:
+    branches: [main]
+    paths: [app_release.json]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Send even if versionCode did not go up (e.g. to resend)
+        type: boolean
+        default: false
+
+concurrency:
+  group: notify-release
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install --quiet google-auth==2.38.0 requests==2.32.3
+
+      - name: Verify the release is live, then notify
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FORCE: ${{ inputs.force || 'false' }}
+          SITE: https://estra7ah.qhomady.workers.dev
+          FCM_TOPIC: app-updates
+        run: python .github/scripts/notify_release.py
