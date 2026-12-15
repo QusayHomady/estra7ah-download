@@ -1,0 +1,39 @@
+name: Send a message to all users
+
+# Run by hand: Actions > Send a message to all users > Run workflow.
+# Reaches every copy from 1.1.6 on (FCM topic "app-updates"): a notification
+# when the app is closed, a card inside the app when it is open.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: العنوان
+        required: true
+        default: استراحة
+      body:
+        description: نص الرسالة
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install --quiet google-auth==2.38.0 requests==2.32.3
+
+      - name: Send
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FCM_TOPIC: app-updates
+          MESSAGE_TITLE: ${{ inputs.title }}
+          MESSAGE_BODY: ${{ inputs.body }}
+        run: python .github/scripts/send_message.py
