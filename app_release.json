@@ -1,34 +1,34 @@
 {
   "maintenance": false,
   "maintenanceMessage": "التطبيق متوقف للصيانة. سيعود خلال وقت قصير.",
-  "versionCode": 6,
-  "versionName": "1.1.4",
+  "versionCode": 7,
+  "versionName": "1.1.5",
   "required": true,
-  "apkUrl": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.4/estra7ah-arm64-v8a.apk",
-  "apkSize": 20477262,
+  "apkUrl": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.5/estra7ah-arm64-v8a.apk",
+  "apkSize": 20477218,
   "apkSources": [
-    "https://estra7ah.qhomady.workers.dev/v1.1.4/estra7ah-arm64-v8a.apk",
-    "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.4/estra7ah-arm64-v8a.apk"
+    "https://estra7ah.qhomady.workers.dev/v1.1.5/estra7ah-arm64-v8a.apk",
+    "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.5/estra7ah-arm64-v8a.apk"
   ],
   "apks": {
     "arm64-v8a": {
-      "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.4/estra7ah-arm64-v8a.apk",
-      "size": 20477262,
+      "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.5/estra7ah-arm64-v8a.apk",
+      "size": 20477218,
       "sources": [
-        "https://estra7ah.qhomady.workers.dev/v1.1.4/estra7ah-arm64-v8a.apk",
-        "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.4/estra7ah-arm64-v8a.apk",
-        "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.4/estra7ah-arm64-v8a.apk"
+        "https://estra7ah.qhomady.workers.dev/v1.1.5/estra7ah-arm64-v8a.apk",
+        "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.5/estra7ah-arm64-v8a.apk",
+        "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.5/estra7ah-arm64-v8a.apk"
       ]
     },
     "armeabi-v7a": {
-      "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.4/estra7ah-armeabi-v7a.apk",
-      "size": 20213254,
+      "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.5/estra7ah-armeabi-v7a.apk",
+      "size": 20214014,
       "sources": [
-        "https://estra7ah.qhomady.workers.dev/v1.1.4/estra7ah-armeabi-v7a.apk",
-        "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.4/estra7ah-armeabi-v7a.apk",
-        "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.4/estra7ah-armeabi-v7a.apk"
+        "https://estra7ah.qhomady.workers.dev/v1.1.5/estra7ah-armeabi-v7a.apk",
+        "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.5/estra7ah-armeabi-v7a.apk",
+        "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.5/estra7ah-armeabi-v7a.apk"
       ]
     }
   },
-  "notes": "تحسينات على القائمة الجانبية."
+  "notes": "التحديثات الجديدة تظهر لك خلال دقيقتين وأنت داخل التطبيق، وتصل من أكثر من مصدر."
 }
