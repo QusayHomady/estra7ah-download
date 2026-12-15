@@ -1,0 +1,9 @@
+{
+  // Static site + APKs served by Cloudflare Workers (static assets).
+  // Every push to main redeploys through the Git integration.
+  "name": "estra7ah",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "."
+  }
+}
