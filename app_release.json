@@ -9,12 +9,26 @@
   "apks": {
     "arm64-v8a": {
       "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-arm64-v8a.apk",
-      "size": 20474610
+      "size": 20474610,
+      "sources": [
+        "https://estra7ah.pages.dev/v1.1.2/estra7ah-arm64-v8a.apk",
+        "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-arm64-v8a.apk",
+        "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.2/estra7ah-arm64-v8a.apk"
+      ]
     },
     "armeabi-v7a": {
       "url": "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-armeabi-v7a.apk",
-      "size": 20211814
+      "size": 20211814,
+      "sources": [
+        "https://estra7ah.pages.dev/v1.1.2/estra7ah-armeabi-v7a.apk",
+        "https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-armeabi-v7a.apk",
+        "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.2/estra7ah-armeabi-v7a.apk"
+      ]
     }
   },
-  "notes": "حجم التطبيق صار أصغر بكثير (حوالي 20 ميجا بدل 117). شاشة تحديث جديدة تعرض النسبة والحجم والسرعة والوقت المتبقي، وتكمل التنزيل من حيث توقف إذا انقطع النت."
+  "notes": "حجم التطبيق صار أصغر بكثير (حوالي 20 ميجا بدل 117). شاشة تحديث جديدة تعرض النسبة والحجم والسرعة والوقت المتبقي، وتكمل التنزيل من حيث توقف إذا انقطع النت.",
+  "apkSources": [
+    "https://estra7ah.pages.dev/v1.1.2/estra7ah-arm64-v8a.apk",
+    "https://cdn.jsdelivr.net/gh/QusayHomady/estra7ah-download@main/v1.1.2/estra7ah-arm64-v8a.apk"
+  ]
 }

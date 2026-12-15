@@ -359,13 +359,13 @@ dialog[open] .dl{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
     </div>
     <p>النسختان فيهما التطبيق نفسه. الفرق فقط في نوع معالج الجوال.</p>
 
-    <a class="opt rec" id="o-new" href="https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-arm64-v8a.apk">
+    <a class="opt rec" id="o-new" href="v1.1.2/estra7ah-arm64-v8a.apk">
       <span class="dv"><svg viewBox="0 0 54 64" fill="none"><rect x="10" y="2" width="34" height="60" rx="8" fill="#1f1f27" stroke="#ff3b42" stroke-width="2"/><rect x="14" y="8" width="26" height="46" rx="3" fill="#e50914" opacity=".85"/><rect x="22" y="5" width="10" height="2" rx="1" fill="#000"/><path d="M20 30h14M20 36h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
       <span class="tx"><strong>الأجهزة الحديثة <em>موصى به</em></strong><span>أغلب الجوالات من 2017 وما بعد (64-bit)</span></span>
       <span class="sz"><svg><use href="#i-dl"/></svg><b data-size="arm64-v8a">19.5 MB</b></span>
     </a>
 
-    <a class="opt" id="o-old" href="https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/v1.1.2/estra7ah-armeabi-v7a.apk">
+    <a class="opt" id="o-old" href="v1.1.2/estra7ah-armeabi-v7a.apk">
       <span class="dv"><svg viewBox="0 0 54 64" fill="none"><rect x="8" y="6" width="38" height="54" rx="6" fill="#1f1f27" stroke="#a3a3b0" stroke-width="2"/><rect x="12" y="11" width="30" height="38" rx="2" fill="#3a3a46"/><circle cx="27" cy="54.5" r="2.4" fill="#a3a3b0"/><path d="M18 26h18M18 32h12" stroke="#d7dae0" stroke-width="2.4" stroke-linecap="round"/></svg></span>
       <span class="tx"><strong>الأجهزة القديمة</strong><span>جوالات 32-bit القديمة، أو إذا ظهر لك «لم يتم تثبيت التطبيق»</span></span>
       <span class="sz"><svg><use href="#i-dl"/></svg><b data-size="armeabi-v7a">19.3 MB</b></span>
@@ -433,8 +433,9 @@ dialog[open] .dl{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
     if (!cfg || !cfg.apks) return;
     const set = (id, abi) => {
       const a = cfg.apks[abi];
-      if (!a || !/^https:\/\//.test(a.url)) return;
-      document.getElementById(id).href = a.url;
+      const url = (Array.isArray(a?.sources) && a.sources[0]) || a?.url;
+      if (!url || !/^https:\/\//.test(url)) return;
+      document.getElementById(id).href = url;
       if (a.size) document.querySelector(`[data-size="${abi}"]`).textContent = `${mb(a.size)} MB`;
     };
     set('o-new', 'arm64-v8a');
@@ -448,6 +449,7 @@ dialog[open] .dl{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
   };
   const tryFetch = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject());
   tryFetch('app_release.json')
+    .catch(() => tryFetch('https://estra7ah.pages.dev/app_release.json'))
     .catch(() => tryFetch('https://raw.githubusercontent.com/QusayHomady/estra7ah-download/main/app_release.json'))
     .then(apply).catch(() => {});
 }
